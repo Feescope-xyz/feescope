@@ -64,3 +64,26 @@ def test_ingest_out_of_range_suggests_oldest_ledger(monkeypatch, tmp_path):
 
     assert result.exit_code == 2
     assert "--from-ledger 500" in result.output
+
+
+def test_decode_command(tmp_path):
+    from feescope.schema import RAW_TRANSACTIONS, polars_schema
+    from tests import xdr_fixtures as fx
+
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    rows = [fx.invoke_call(), fx.classic_payment()]
+    pl.DataFrame(rows, schema=polars_schema(RAW_TRANSACTIONS)).write_parquet(
+        raw_dir / "part-00001.parquet"
+    )
+
+    result = runner.invoke(cli.app, ["decode", str(raw_dir), "--out", str(tmp_path / "tx")])
+
+    assert result.exit_code == 0, result.output
+    assert "1 Soroban transactions from 2 raw rows (1 classic skipped)" in result.output
+
+
+def test_decode_command_with_no_input(tmp_path):
+    result = runner.invoke(cli.app, ["decode", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "no Parquet files" in result.output

@@ -7,6 +7,7 @@ from pathlib import Path
 import typer
 
 from feescope import __version__
+from feescope.decode import DecodeError, decode_directory
 from feescope.ingest import LedgerOutOfRange, RpcClient, RpcError, run_ingest
 
 app = typer.Typer(help="Open data for Soroban fees and resource use.", no_args_is_help=True)
@@ -61,6 +62,30 @@ def ingest(
         f"{state.rows_written} transactions in {len(state.files)} files, "
         f"up to ledger {state.last_ledger}: {result.reason}"
     )
+
+
+@app.command()
+def decode(
+    raw: Path = typer.Argument(..., help="Folder of raw Parquet files from feescope ingest."),
+    out: Path = typer.Option(Path("data/tx"), help="Output folder for decoded Parquet files."),
+    strict: bool = typer.Option(False, help="Stop at the first transaction that fails to decode."),
+) -> None:
+    """Decode raw transactions into one row per Soroban transaction."""
+    try:
+        summary = decode_directory(raw, out, strict=strict)
+    except (FileNotFoundError, DecodeError) as exc:
+        typer.secho(str(exc), fg="red", err=True)
+        raise typer.Exit(1) from exc
+
+    typer.echo(
+        f"{summary.soroban_rows} Soroban transactions from {summary.raw_rows} raw rows "
+        f"({summary.skipped_classic} classic skipped) in {len(summary.files)} files"
+    )
+    if summary.errors:
+        typer.secho(
+            f"{len(summary.errors)} transactions failed to decode; see {out / '_errors.parquet'}",
+            fg="yellow",
+        )
 
 
 if __name__ == "__main__":
