@@ -15,9 +15,13 @@ def test_column_names_are_unique():
 
 
 def test_validate_reports_missing_extra_and_wrong_types():
-    df = empty_frame(RAW_TRANSACTIONS).drop("tx_hash").with_columns(
-        pl.lit(None, dtype=pl.Utf8).alias("surprise"),
-        pl.col("ledger").cast(pl.Int64),
+    df = (
+        empty_frame(RAW_TRANSACTIONS)
+        .drop("tx_hash")
+        .with_columns(
+            pl.lit(None, dtype=pl.Utf8).alias("surprise"),
+            pl.col("ledger").cast(pl.Int64),
+        )
     )
     problems = validate(df, RAW_TRANSACTIONS)
     assert "missing column: tx_hash" in problems
