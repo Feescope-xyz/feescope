@@ -2,8 +2,8 @@
 
 Open data and a small Python library for what Soroban contract calls really cost.
 
-> Status: early development. The RPC ingest works today; decoding, the dataset
-> and the report site are being built. See the issues for what's next.
+> Status: early development. RPC ingest and decoding work today; the dataset
+> helpers, docs and report site are being built. See the issues for what's next.
 
 ## Why
 
@@ -71,6 +71,9 @@ pytest
 # pull raw transactions for a ledger range
 feescope ingest --network testnet --rpc-url <your RPC URL> \
   --from-ledger <n> --to-ledger <m> --out data/raw
+
+# turn them into one row per Soroban transaction
+feescope decode data/raw --out data/tx
 ```
 
 Stellar RPC servers keep only recent history, so start from a ledger the server
@@ -82,6 +85,7 @@ for one that is too old.
 ```
 src/feescope/
   ingest/      RPC client, pagination, checkpointing, Parquet writer
+  decode/      XDR to fee and resource columns, partitioned output
   schema.py    column names, types and docs in one place
   cli.py       the feescope command
 tests/         tests with fake RPC responses, no network calls
@@ -90,8 +94,9 @@ docs/          schema and fee notes
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Feescope takes part in the Stellar Wave
-on Drips.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and our [code of conduct](CODE_OF_CONDUCT.md).
+Feescope takes part in the Stellar Wave on Drips. To report a security problem,
+see [SECURITY.md](SECURITY.md).
 
 ## License
 
