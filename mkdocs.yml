@@ -1,0 +1,23 @@
+site_name: Feescope
+site_description: Open data and a small Python library for what Soroban contract calls really cost.
+repo_url: https://github.com/Feescope-xyz/feescope
+repo_name: Feescope-xyz/feescope
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+
+nav:
+  - Introduction: index.md
+  - How Soroban fees work: fees.md
+  - Getting started: getting-started.md
+  - Dataset schema: schema.md
+  - Contributing: contributing.md
+
+markdown_extensions:
+  - tables
+  - admonition
+  - pymdownx.superfences

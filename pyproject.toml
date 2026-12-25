@@ -28,6 +28,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+docs = ["mkdocs-material>=9.5"]
 
 [project.scripts]
 feescope = "feescope.cli:app"
