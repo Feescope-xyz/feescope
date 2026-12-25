@@ -92,6 +92,14 @@ tests/         tests with fake RPC responses, no network calls
 docs/          schema and fee notes
 ```
 
+## Maintainers
+
+| Maintainer | GitHub |
+|---|---|
+| Fayokunmi | [@Fayyo](https://github.com/Fayyo) |
+
+Questions about an issue? Ask on the issue and mention @Fayyo.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and our [code of conduct](CODE_OF_CONDUCT.md).
