@@ -29,12 +29,36 @@ non-refundable resources are not refunded.
 
 ## Rules Feescope checks
 
-These hold for every successful row and are tested in the decoder:
+`feescope.checks.check_fee_rules()` tests every decoded row against these.
+Rows without a fee split (no meta) skip the rules that need it.
 
-- inclusion fee + resource fee charged = `fee_charged`
-- `non_refundable_fee_charged` + `refundable_fee_charged` = resource fee charged
-- `rent_fee_charged` is at most `refundable_fee_charged`
-- refund = `declared_resource_fee` − resource fee charged
+- **fees are not negative**: no fee column is below zero.
+- **fee charged is within the fee ceiling**: `fee_charged` is at most `max_fee`.
+- **resource fee charged is within what was declared**: non-refundable plus
+  refundable charged is at most `declared_resource_fee`.
+- **fee charged covers the resource fee charged**: `fee_charged` is at least
+  non-refundable plus refundable; the rest is the inclusion fee.
+- **rent is part of the refundable fee**: `rent_fee_charged` is at most
+  `refundable_fee_charged`.
 
-For a fee-bumped transaction, `fee_charged` comes from the outer fee bump,
-since that's what the fee payer paid.
+## Derived columns
+
+`feescope.checks.with_derived()` adds three columns:
+
+- `resource_fee_charged` = non-refundable + refundable charged
+- `inclusion_fee_charged` = `fee_charged` − `resource_fee_charged`
+- `resource_fee_refund` = `declared_resource_fee` − `resource_fee_charged`
+
+For a fee-bumped transaction, `fee_charged` and `max_fee` come from the outer
+fee bump, since that's what the fee payer paid.
+
+## A worked example
+
+A call declares a resource fee of 90,000 stroops and bids the minimum
+inclusion fee of 100 stroops, so its ceiling is 90,100. It's charged
+50,000 non-refundable and 20,000 refundable, of which 15,000 is rent.
+
+- Resource fee charged: 50,000 + 20,000 = 70,000 stroops
+- Inclusion fee charged: 70,100 − 70,000 = 100 stroops
+- Refund: 90,000 − 70,000 = 20,000 stroops back to the fee payer
+- Total paid: 70,100 stroops, or 0.00701 XLM
