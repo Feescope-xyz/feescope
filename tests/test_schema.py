@@ -35,3 +35,14 @@ def test_validate_reports_nulls_in_required_columns():
     problems = validate(df, RAW_TRANSACTIONS)
     assert "nulls in non-nullable column: tx_hash" in problems
     assert "nulls in non-nullable column: result_meta_xdr" not in problems
+
+
+def test_schema_docs_are_up_to_date():
+    from pathlib import Path
+
+    from feescope.schema import render_markdown
+
+    docs = Path(__file__).resolve().parents[1] / "docs" / "schema.md"
+    assert docs.read_text() == render_markdown(), (
+        "docs/schema.md is out of date; run `python scripts/gen_schema_docs.py`"
+    )

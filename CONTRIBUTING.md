@@ -24,8 +24,9 @@ pytest
 - One issue per pull request, and keep it small.
 - Every change comes with tests. Tests use recorded or generated fixtures and
   never call a live RPC server.
-- If you add or change a column, update `src/feescope/schema.py` and
-  `docs/schema.md` in the same pull request.
+- If you add or change a column, change `src/feescope/schema.py` and run
+  `python scripts/gen_schema_docs.py`. A test fails if `docs/schema.md` is out
+  of date.
 - Run `ruff check .` and `pytest` before you push.
 - Write the pull request description as: what was wrong or missing, what you
   changed, and how you tested it.

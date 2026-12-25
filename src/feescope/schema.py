@@ -117,3 +117,31 @@ def validate(df: pl.DataFrame, columns: list[Column]) -> list[str]:
             problems.append(f"unexpected column: {name}")
 
     return problems
+
+
+TABLE_NOTES = {
+    "raw_transactions": "Written by `feescope ingest`. One row per transaction as Stellar RPC "
+    "returned it, Soroban or not.",
+    "soroban_transactions": "Written by `feescope decode`. One row per Soroban transaction. "
+    "Partitioned by `network` and `date` (UTC day of the ledger close).",
+}
+
+
+def render_markdown() -> str:
+    """The text of docs/schema.md, generated from the table definitions above."""
+    lines = [
+        "# Dataset schema",
+        "",
+        "Generated from `src/feescope/schema.py` by `python scripts/gen_schema_docs.py`. "
+        "Don't edit by hand.",
+        "",
+        "Fee amounts are in stroops (1 XLM = 10,000,000 stroops).",
+    ]
+    for table, columns in TABLES.items():
+        lines += ["", f"## `{table}`", "", TABLE_NOTES[table], ""]
+        lines += ["| Column | Type | Can be empty | Description |", "|---|---|---|---|"]
+        for c in columns:
+            lines.append(
+                f"| `{c.name}` | {c.dtype} | {'yes' if c.nullable else 'no'} | {c.description} |"
+            )
+    return "\n".join(lines) + "\n"
