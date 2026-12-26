@@ -2,8 +2,9 @@
 
 Open data and a small Python library for what Soroban contract calls really cost.
 
-> Status: early development. RPC ingest and decoding work today; the dataset
-> helpers, docs and report site are being built. See the issues for what's next.
+> Status: early development. Ingest, decoding, the dataset helpers, fee checks,
+> per-function summaries and a first report page work today. Fee estimates and
+> published data are next; see the issues.
 
 ## Why
 
@@ -74,6 +75,12 @@ feescope ingest --network testnet --rpc-url <your RPC URL> \
 
 # turn them into one row per Soroban transaction
 feescope decode data/raw --out data/tx
+
+# what calls to each contract function cost
+feescope summarize data/tx
+
+# a static report page
+feescope report data/tx --out site/report
 ```
 
 Stellar RPC servers keep only recent history, so start from a ledger the server

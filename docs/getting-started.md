@@ -36,6 +36,25 @@ This writes `data/tx/network=<name>/date=<YYYY-MM-DD>/part-*.parquet`.
 Transactions that fail to decode are listed in `data/tx/_errors.parquet`
 instead of stopping the run; add `--strict` to stop at the first one.
 
+## Summarize by contract function
+
+```
+feescope summarize data/tx --network testnet --min-calls 30 --out summary.csv
+```
+
+This prints the busiest contract functions with the median (p50) and 90th
+percentile (p90) fee in stroops, and writes the full table, including
+instructions, bytes, rent and the refunded share, to `summary.csv`.
+
+## Build the report page
+
+```
+feescope report data/tx --out site/report
+```
+
+This writes a static `index.html` with no JavaScript, ready for any static
+host.
+
 ## Query with polars
 
 ```python
