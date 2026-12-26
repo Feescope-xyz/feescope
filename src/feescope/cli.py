@@ -4,11 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import polars as pl
 import typer
 
 from feescope import __version__
+from feescope.dataset import load
 from feescope.decode import DecodeError, decode_directory
 from feescope.ingest import LedgerOutOfRange, RpcClient, RpcError, run_ingest
+from feescope.summary import summarize_functions
 
 app = typer.Typer(help="Open data for Soroban fees and resource use.", no_args_is_help=True)
 
@@ -86,6 +89,41 @@ def decode(
             f"{len(summary.errors)} transactions failed to decode; see {out / '_errors.parquet'}",
             fg="yellow",
         )
+
+
+@app.command()
+def summarize(
+    data: Path = typer.Argument(Path("data/tx"), help="Folder written by feescope decode."),
+    network: str = typer.Option(None, help="Only this network."),
+    start: str = typer.Option(None, help="First day to include, YYYY-MM-DD."),
+    end: str = typer.Option(None, help="Last day to include, YYYY-MM-DD."),
+    min_calls: int = typer.Option(1, min=1, help="Leave out functions with fewer calls."),
+    top: int = typer.Option(20, min=1, help="How many rows to print."),
+    out: Path = typer.Option(None, help="Also write the full summary here (.parquet or .csv)."),
+) -> None:
+    """Print call counts and fee percentiles for each contract function."""
+    try:
+        frame = load(data, network=network, start=start, end=end)
+    except FileNotFoundError as exc:
+        typer.secho(str(exc), fg="red", err=True)
+        raise typer.Exit(1) from exc
+
+    table = summarize_functions(frame, min_calls=min_calls)
+    if out is not None:
+        if out.suffix == ".csv":
+            table.write_csv(out)
+        else:
+            table.write_parquet(out)
+
+    if table.is_empty():
+        typer.echo("No successful contract calls in this selection.")
+        return
+    shown = table.head(top).select(
+        "network", "contract_id", "function", "calls", "fee_charged_p50", "fee_charged_p90"
+    )
+    with pl.Config(tbl_rows=top, tbl_cols=-1, fmt_str_lengths=56, tbl_hide_dataframe_shape=True):
+        typer.echo(shown)
+    typer.echo(f"{table.height} functions, fees in stroops")
 
 
 if __name__ == "__main__":

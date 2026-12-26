@@ -87,3 +87,37 @@ def test_decode_command_with_no_input(tmp_path):
     result = runner.invoke(cli.app, ["decode", str(tmp_path)])
     assert result.exit_code == 1
     assert "no Parquet files" in result.output
+
+
+def decoded_folder(tmp_path):
+    from feescope.decode import decode_directory
+    from feescope.schema import RAW_TRANSACTIONS, polars_schema
+    from tests import xdr_fixtures as fx
+
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    rows = [fx.invoke_call(ledger=1000), fx.invoke_call(ledger=1001), fx.extend_ttl()]
+    pl.DataFrame(rows, schema=polars_schema(RAW_TRANSACTIONS)).write_parquet(
+        raw_dir / "part-00001.parquet"
+    )
+    decode_directory(raw_dir, tmp_path / "tx")
+    return tmp_path / "tx"
+
+
+def test_summarize_command_prints_and_writes(tmp_path):
+    data = decoded_folder(tmp_path)
+    out = tmp_path / "summary.csv"
+
+    result = runner.invoke(cli.app, ["summarize", str(data), "--out", str(out)])
+
+    assert result.exit_code == 0, result.output
+    assert "transfer" in result.output
+    assert "1 functions" in result.output
+    assert pl.read_csv(out)["calls"].to_list() == [2]
+
+
+def test_summarize_command_empty_selection(tmp_path):
+    data = decoded_folder(tmp_path)
+    result = runner.invoke(cli.app, ["summarize", str(data), "--network", "mainnet"])
+    assert result.exit_code == 0
+    assert "No successful contract calls" in result.output
