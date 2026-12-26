@@ -121,3 +121,10 @@ def test_summarize_command_empty_selection(tmp_path):
     result = runner.invoke(cli.app, ["summarize", str(data), "--network", "mainnet"])
     assert result.exit_code == 0
     assert "No successful contract calls" in result.output
+
+
+def test_report_command(tmp_path):
+    data = decoded_folder(tmp_path)
+    result = runner.invoke(cli.app, ["report", str(data), "--out", str(tmp_path / "site")])
+    assert result.exit_code == 0, result.output
+    assert (tmp_path / "site" / "index.html").exists()

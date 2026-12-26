@@ -11,6 +11,7 @@ from feescope import __version__
 from feescope.dataset import load
 from feescope.decode import DecodeError, decode_directory
 from feescope.ingest import LedgerOutOfRange, RpcClient, RpcError, run_ingest
+from feescope.report import build_report
 from feescope.summary import summarize_functions
 
 app = typer.Typer(help="Open data for Soroban fees and resource use.", no_args_is_help=True)
@@ -124,6 +125,21 @@ def summarize(
     with pl.Config(tbl_rows=top, tbl_cols=-1, fmt_str_lengths=56, tbl_hide_dataframe_shape=True):
         typer.echo(shown)
     typer.echo(f"{table.height} functions, fees in stroops")
+
+
+@app.command()
+def report(
+    data: Path = typer.Argument(Path("data/tx"), help="Folder written by feescope decode."),
+    out: Path = typer.Option(Path("site/report"), help="Folder to write the report site to."),
+    top: int = typer.Option(50, min=1, help="How many functions to list."),
+) -> None:
+    """Build the static report site from decoded data."""
+    try:
+        index = build_report(data, out, top=top)
+    except FileNotFoundError as exc:
+        typer.secho(str(exc), fg="red", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"wrote {index}")
 
 
 if __name__ == "__main__":
