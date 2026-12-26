@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in Feescope gives a wrong result or fails.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The command or code, and the ledger range or transaction hash if it's about real data.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Feescope version
+      description: Output of `feescope version`.
+  - type: input
+    id: python
+    attributes:
+      label: Python version and OS
