@@ -1,21 +1,69 @@
 {
   "labels": [
-    {"name": "Stellar Wave", "color": "7057ff", "description": "Part of the Stellar Wave on Drips"},
-    {"name": "good first issue", "color": "7ee787", "description": "A good place to start"},
-    {"name": "complexity: trivial", "color": "c2e0c6", "description": "Drips Wave: 100 points"},
-    {"name": "complexity: medium", "color": "fbca04", "description": "Drips Wave: 150 points"},
-    {"name": "complexity: high", "color": "d93f0b", "description": "Drips Wave: 200 points"},
-    {"name": "area: ingest", "color": "bfdadc", "description": "Fetching data from Stellar RPC"},
-    {"name": "area: decode", "color": "bfdadc", "description": "Turning XDR into fee rows"},
-    {"name": "area: model", "color": "bfdadc", "description": "Estimates and statistics"},
-    {"name": "area: report", "color": "bfdadc", "description": "The static report site"},
-    {"name": "area: docs", "color": "bfdadc", "description": "Documentation and examples"},
-    {"name": "area: cli", "color": "bfdadc", "description": "The feescope command"}
+    {
+      "name": "Stellar Wave",
+      "color": "7057ff",
+      "description": "Part of the Stellar Wave on Drips"
+    },
+    {
+      "name": "good first issue",
+      "color": "7ee787",
+      "description": "A good place to start"
+    },
+    {
+      "name": "complexity: trivial",
+      "color": "c2e0c6",
+      "description": "Drips Wave: 100 points"
+    },
+    {
+      "name": "complexity: medium",
+      "color": "fbca04",
+      "description": "Drips Wave: 150 points"
+    },
+    {
+      "name": "complexity: high",
+      "color": "d93f0b",
+      "description": "Drips Wave: 200 points"
+    },
+    {
+      "name": "area: ingest",
+      "color": "bfdadc",
+      "description": "Fetching data from Stellar RPC"
+    },
+    {
+      "name": "area: decode",
+      "color": "bfdadc",
+      "description": "Turning XDR into fee rows"
+    },
+    {
+      "name": "area: model",
+      "color": "bfdadc",
+      "description": "Estimates and statistics"
+    },
+    {
+      "name": "area: report",
+      "color": "bfdadc",
+      "description": "The static report site"
+    },
+    {
+      "name": "area: docs",
+      "color": "bfdadc",
+      "description": "Documentation and examples"
+    },
+    {
+      "name": "area: cli",
+      "color": "bfdadc",
+      "description": "The feescope command"
+    }
   ],
   "issues": [
     {
       "title": "feat(model): estimate the fee for each contract function, with a backtest",
-      "labels": ["Stellar Wave", "complexity: high", "area: model"],
+      "labels": [
+        "Stellar Wave",
+        "complexity: high",
+        "area: model"
+      ],
       "summary": "Builders want to know what a call to a contract function will cost before they make it. `feescope.summary.summarize_functions()` already reports past percentiles. Turn that into an estimator with a measured error rate, so the report can say how far off its estimates usually are.",
       "criteria": [
         "`feescope.estimate(data, contract_id, function)` returns the median and 90th percentile resource fee and the number of calls it is based on",
@@ -28,7 +76,11 @@
     },
     {
       "title": "feat(report): weekly page of the 20 contracts that paid the most rent",
-      "labels": ["Stellar Wave", "complexity: medium", "area: report"],
+      "labels": [
+        "Stellar Wave",
+        "complexity: medium",
+        "area: report"
+      ],
       "summary": "Rent is the part of Soroban fees that keeps contract storage alive, and it's easy to miss. Add a report page that lists the contracts that paid the most rent in the last full week.",
       "criteria": [
         "A new page in the report site lists contract id, rent paid in XLM, number of transactions and the change from the week before",
@@ -39,20 +91,30 @@
       "stack": "Python, polars or DuckDB, plain HTML"
     },
     {
-      "title": "ci(report): publish the docs and report site to GitHub Pages every week",
-      "labels": ["Stellar Wave", "complexity: medium", "area: report"],
-      "summary": "The docs site and report page build locally but aren't published. Add a workflow that builds both and publishes them to GitHub Pages on a schedule.",
-      "criteria": [
-        "A workflow builds the MkDocs site and the report page into one site, with the report under `/report/`",
-        "It runs weekly and can be started by hand",
-        "It fails if the docs build (strict) or the report build fails",
-        "The README links to the published site"
+      "title": "ci(report): publish the report page with the docs site every week",
+      "labels": [
+        "Stellar Wave",
+        "complexity: medium",
+        "area: report"
       ],
-      "stack": "GitHub Actions, MkDocs Material"
+      "summary": "The docs site is published to GitHub Pages, but the report page isn't. Extend the publishing workflow so it also ingests a recent ledger range, builds the report and puts it under /report/ on the same site, once a week.",
+      "criteria": [
+        "The Publish docs workflow also builds the report page into site/report/",
+        "A weekly schedule is added next to the existing triggers, and it can still be started by hand",
+        "The RPC endpoint comes from a repository variable, not from the workflow file",
+        "The workflow fails if the docs build (strict) or the report build fails",
+        "The docs site's navigation links to the report"
+      ],
+      "stack": "GitHub Actions, MkDocs Material, Python"
     },
     {
       "title": "docs: notebook that explores the dataset with DuckDB",
-      "labels": ["Stellar Wave", "good first issue", "complexity: trivial", "area: docs"],
+      "labels": [
+        "Stellar Wave",
+        "good first issue",
+        "complexity: trivial",
+        "area: docs"
+      ],
       "summary": "A short notebook helps newcomers see what the data looks like and what questions it can answer.",
       "criteria": [
         "`notebooks/01_explore_with_duckdb.ipynb` builds a small dataset from `tests/xdr_fixtures.py` and opens it with `feescope.connect()`",
@@ -63,7 +125,11 @@
     },
     {
       "title": "feat(model): check Feescope's totals against Hubble",
-      "labels": ["Stellar Wave", "complexity: medium", "area: model"],
+      "labels": [
+        "Stellar Wave",
+        "complexity: medium",
+        "area: model"
+      ],
       "summary": "SDF's Hubble dataset has an hourly Soroban fee summary per contract. Comparing our totals with it for the same hours is the best check that decoding is right.",
       "criteria": [
         "A script compares one day of Feescope data with Hubble's hourly per-contract fee table and lists contract-hours where totals differ by more than 0.1%",
@@ -74,7 +140,12 @@
     },
     {
       "title": "feat(cli): add feescope check to run the fee rules on a dataset",
-      "labels": ["Stellar Wave", "good first issue", "complexity: trivial", "area: cli"],
+      "labels": [
+        "Stellar Wave",
+        "good first issue",
+        "complexity: trivial",
+        "area: cli"
+      ],
       "summary": "`feescope.checks.check_fee_rules()` finds rows that break the fee rules, but there's no command for it yet.",
       "criteria": [
         "`feescope check data/tx` prints how many rows were checked and how many broke each rule",
@@ -86,7 +157,11 @@
     },
     {
       "title": "feat(ingest): add feescope update to fetch only new ledgers",
-      "labels": ["Stellar Wave", "complexity: medium", "area: ingest"],
+      "labels": [
+        "Stellar Wave",
+        "complexity: medium",
+        "area: ingest"
+      ],
       "summary": "Keeping the dataset current today means working out the next ledger range by hand. An update command should pick up from the last ledger already saved.",
       "criteria": [
         "`feescope update --rpc-url ... --out data/raw` finds the highest ledger already saved for the network and fetches from the next one to the server's latest",
@@ -98,7 +173,11 @@
     },
     {
       "title": "feat(decode): read fee charge and refund events from RPC v23",
-      "labels": ["Stellar Wave", "complexity: high", "area: decode"],
+      "labels": [
+        "Stellar Wave",
+        "complexity: high",
+        "area: decode"
+      ],
       "summary": "Newer RPC versions return transaction-level events that include fee charges and refunds. Reading them gives a second source for the fee split, which we can use to cross-check the meta.",
       "criteria": [
         "Ingest stores the transaction events field when the server returns it (new nullable column in `raw_transactions`)",
@@ -110,7 +189,11 @@
     },
     {
       "title": "test(decode): add fixtures recorded from real testnet transactions",
-      "labels": ["Stellar Wave", "complexity: medium", "area: decode"],
+      "labels": [
+        "Stellar Wave",
+        "complexity: medium",
+        "area: decode"
+      ],
       "summary": "Today's decoder fixtures are generated with stellar-sdk. Recording a few real testnet transactions would catch anything our generated ones miss.",
       "criteria": [
         "A script records getTransactions responses for a given ledger range into `tests/fixtures/` as JSON",
@@ -122,7 +205,11 @@
     },
     {
       "title": "feat(report): add a fee trend chart for each busy function",
-      "labels": ["Stellar Wave", "complexity: medium", "area: report"],
+      "labels": [
+        "Stellar Wave",
+        "complexity: medium",
+        "area: report"
+      ],
       "summary": "The report shows today's percentiles but not how they move. A small chart per busy function would show when a contract got cheaper or more expensive to call.",
       "criteria": [
         "For the 10 busiest functions, the report shows the daily median fee over the covered days as an inline SVG chart with no JavaScript",
