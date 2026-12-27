@@ -3,7 +3,7 @@
 All notable changes to Feescope are listed here. Versions follow
 [semantic versioning](https://semver.org/).
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-27)
 
 First release.
 
