@@ -1,0 +1,8 @@
+# Every change needs a review from the maintainer.
+* @Fayyo
+
+# The core: decoding, the schema and the fee rules.
+/src/feescope/decode/ @Fayyo
+/src/feescope/schema.py @Fayyo
+/src/feescope/checks.py @Fayyo
+/.github/ @Fayyo
