@@ -1,6 +1,18 @@
-# Feescope
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="Feescope logo" width="96">
+</p>
 
-Open data and a small Python library for what Soroban contract calls really cost.
+<h1 align="center">Feescope</h1>
+
+<p align="center">Open data and a small Python library for what Soroban contract calls really cost.</p>
+
+<p align="center">
+  <a href="https://github.com/Feescope-xyz/feescope/actions/workflows/ci.yml"><img src="https://github.com/Feescope-xyz/feescope/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/Feescope-xyz/feescope/actions/workflows/docs.yml"><img src="https://github.com/Feescope-xyz/feescope/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue" alt="Python 3.11 to 3.13">
+  <img src="https://img.shields.io/badge/Stellar-Soroban-7c5cff" alt="Stellar Soroban">
+</p>
 
 > Status: early development. Ingest, decoding, the dataset helpers, fee checks,
 > per-function summaries and a first report page work today. Fee estimates and
@@ -93,11 +105,19 @@ for one that is too old.
 src/feescope/
   ingest/      RPC client, pagination, checkpointing, Parquet writer
   decode/      XDR to fee and resource columns, partitioned output
+  dataset.py   load() for polars, connect() for DuckDB
+  checks.py    fee rules and derived fee columns
+  summary.py   per contract function statistics
+  report.py    the static report page
   schema.py    column names, types and docs in one place
-  cli.py       the feescope command
-tests/         tests with fake RPC responses, no network calls
-docs/          schema and fee notes
+  cli.py       feescope ingest | decode | summarize | report
+tests/         tests with generated XDR fixtures and a fake RPC server
+docs/          the docs site (MkDocs), including the generated schema page
+scripts/       schema docs generator and the starter issues script
 ```
+
+The docs site covers how Soroban fees work, getting started and the dataset
+schema. Build it locally with `pip install -e ".[docs]" && mkdocs serve`.
 
 ## Maintainers
 
@@ -112,6 +132,12 @@ Questions about an issue? Ask on the issue and mention @Fayyo.
 See [CONTRIBUTING.md](CONTRIBUTING.md) and our [code of conduct](CODE_OF_CONDUCT.md).
 Feescope takes part in the Stellar Wave on Drips. To report a security problem,
 see [SECURITY.md](SECURITY.md).
+
+## Contributors
+
+<a href="https://github.com/Feescope-xyz/feescope/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Feescope-xyz/feescope" alt="Contributors">
+</a>
 
 ## License
 
