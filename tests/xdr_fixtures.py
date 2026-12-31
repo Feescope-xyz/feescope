@@ -1,7 +1,9 @@
 """Build realistic Soroban transactions as XDR, for decoder tests.
 
 Everything here is generated with stellar-sdk from fixed keys, so the
-fixtures are deterministic and need no network. Each builder returns a dict
+fixtures are deterministic and need no network. The ledger number doubles as
+the source account's sequence number, so fixtures on different ledgers have
+different transaction hashes, as real transactions do. Each builder returns a dict
 shaped like a ``raw_transactions`` row.
 """
 
@@ -204,7 +206,7 @@ def invoke_call(
 ) -> dict:
     """A plain contract call, signed by SOURCE."""
     tx = (
-        _builder(fees)
+        _builder(fees, sequence=ledger)
         .append_invoke_contract_function_op(
             CONTRACT_ID,
             function,
@@ -227,7 +229,7 @@ def fee_bumped_call(
 ) -> dict:
     """A contract call wrapped in a fee bump paid by FEE_PAYER."""
     inner = (
-        _builder(fees)
+        _builder(fees, sequence=ledger)
         .append_invoke_contract_function_op(CONTRACT_ID, "swap", [scval.to_uint32(7)])
         .set_soroban_data(_soroban_data(fees))
         .build()
@@ -246,7 +248,7 @@ def fee_bumped_call(
 def upload_wasm(fees: Fees = DEFAULT_FEES, *, ledger: int = 1002) -> dict:
     """Uploading contract code: a host function call with no contract or function name."""
     tx = (
-        _builder(fees)
+        _builder(fees, sequence=ledger)
         .append_upload_contract_wasm_op(b"\x00asm\x01\x00\x00\x00")
         .set_soroban_data(_soroban_data(fees))
         .build()
@@ -259,7 +261,7 @@ def upload_wasm(fees: Fees = DEFAULT_FEES, *, ledger: int = 1002) -> dict:
 def extend_ttl(fees: Fees = DEFAULT_FEES, *, ledger: int = 1003) -> dict:
     """Extending the lifetime of storage entries, which pays rent."""
     tx = (
-        _builder(fees)
+        _builder(fees, sequence=ledger)
         .append_extend_footprint_ttl_op(extend_to=500_000)
         .set_soroban_data(_soroban_data(fees))
         .build()
@@ -271,7 +273,11 @@ def extend_ttl(fees: Fees = DEFAULT_FEES, *, ledger: int = 1003) -> dict:
 
 def classic_payment(*, ledger: int = 1004) -> dict:
     """A plain XLM payment, which Feescope skips."""
-    tx = _builder(DEFAULT_FEES).append_payment_op(TOKEN_HOLDER, Asset.native(), "10").build()
+    tx = (
+        _builder(DEFAULT_FEES, sequence=ledger)
+        .append_payment_op(TOKEN_HOLDER, Asset.native(), "10")
+        .build()
+    )
     tx.sign(SOURCE)
     result = xdr.TransactionResult(
         fee_charged=xdr.Int64(100),
