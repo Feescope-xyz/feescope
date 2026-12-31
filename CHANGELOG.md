@@ -3,6 +3,13 @@
 All notable changes to Feescope are listed here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `feescope ingest` now prints a clear error when the RPC URL answers with an
+  HTTP error or something other than JSON-RPC, instead of a Python traceback.
+
 ## 0.1.0 (2026-12-27)
 
 First release.

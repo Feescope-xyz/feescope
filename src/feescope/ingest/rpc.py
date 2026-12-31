@@ -98,8 +98,19 @@ class RpcClient:
                 attempt += 1
                 continue
 
-            response.raise_for_status()
-            body = response.json()
+            if response.is_error:
+                raise RpcError(
+                    f"{method}: the server answered HTTP {response.status_code}; check the RPC URL",
+                    code=response.status_code,
+                )
+            try:
+                body = response.json()
+            except ValueError as exc:
+                raise RpcError(
+                    f"{method}: the server's reply isn't JSON; check the RPC URL"
+                ) from exc
+            if not isinstance(body, dict) or ("result" not in body and "error" not in body):
+                raise RpcError(f"{method}: the server's reply isn't a JSON-RPC response")
             if "error" in body:
                 err = body["error"]
                 raise RpcError(
