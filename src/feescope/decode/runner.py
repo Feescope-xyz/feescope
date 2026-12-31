@@ -4,6 +4,9 @@ Output layout::
 
     <out>/network=<name>/date=<YYYY-MM-DD>/part-00001.parquet
 
+Decoding is idempotent: each partition holds every transaction once, so running
+decode again over the same or overlapping raw data doesn't double anything.
+
 Rows that fail to decode are collected, not fatal, unless ``strict`` is set:
 one odd transaction shouldn't stop a day of data. Their hashes and reasons go
 to ``<out>/_errors.parquet``.
@@ -54,6 +57,32 @@ def decode_frame(raw: pl.DataFrame, *, strict: bool = False) -> tuple[pl.DataFra
     return df, summary
 
 
+def _merge_partition(directory: Path, new_rows: pl.DataFrame) -> Path:
+    """Merge new rows into one partition folder and return the file written.
+
+    Rows already in the folder are kept, and a transaction that appears more
+    than once (from decoding the same raw data twice, or from overlapping raw
+    folders) is kept once, using the newest decode. The partition ends up as a
+    single part file, so running decode again never doubles the data.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    existing = sorted(directory.glob("part-*.parquet"))
+    frames = [pl.read_parquet(f) for f in existing] + [new_rows]
+    merged = (
+        pl.concat(frames, how="vertical")
+        .unique(subset=["tx_hash"], keep="last", maintain_order=True)
+        .sort("ledger", "tx_hash")
+    )
+
+    tmp = directory / "part-00001.parquet.tmp"
+    merged.write_parquet(tmp)
+    for f in existing:
+        f.unlink()
+    target = directory / "part-00001.parquet"
+    tmp.replace(target)
+    return target
+
+
 def decode_directory(raw_dir: Path, out: Path, *, strict: bool = False) -> DecodeSummary:
     """Decode every raw Parquet file under raw_dir and write partitioned output."""
     raw_dir, out = Path(raw_dir), Path(out)
@@ -70,11 +99,7 @@ def decode_directory(raw_dir: Path, out: Path, *, strict: bool = False) -> Decod
 
     for (network, date), part in df.group_by("network", "_date", maintain_order=True):
         directory = out / f"network={network}" / f"date={date}"
-        directory.mkdir(parents=True, exist_ok=True)
-        index = len(list(directory.glob("part-*.parquet"))) + 1
-        path = directory / f"part-{index:05d}.parquet"
-        part.drop("_date").write_parquet(path)
-        summary.files.append(path)
+        summary.files.append(_merge_partition(directory, part.drop("_date")))
 
     if summary.errors:
         out.mkdir(parents=True, exist_ok=True)
