@@ -3,6 +3,14 @@
 All notable changes to Feescope are listed here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `feescope decode` no longer doubles the data when it's run again over the
+  same or overlapping raw folders. Each date partition now holds every
+  transaction once, in a single part file.
+
 ## 0.1.0 (2026-12-27)
 
 First release.
