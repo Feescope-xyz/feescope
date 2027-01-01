@@ -128,3 +128,27 @@ def test_report_command(tmp_path):
     result = runner.invoke(cli.app, ["report", str(data), "--out", str(tmp_path / "site")])
     assert result.exit_code == 0, result.output
     assert (tmp_path / "site" / "index.html").exists()
+
+
+def test_ingest_with_a_wrong_url_prints_an_error_not_a_traceback(monkeypatch, tmp_path):
+    import httpx
+
+    def wrong_url_client(url: str, **kwargs) -> RpcClient:
+        return RpcClient(url, transport=httpx.MockTransport(lambda r: httpx.Response(404)))
+
+    monkeypatch.setattr(cli, "RpcClient", wrong_url_client)
+    result = runner.invoke(
+        cli.app,
+        [
+            "ingest",
+            "--rpc-url",
+            "https://rpc.invalid",
+            "--from-ledger",
+            "1",
+            "--out",
+            str(tmp_path),
+        ],
+    )
+    assert result.exit_code == 1
+    assert "HTTP 404" in result.output
+    assert result.exception is None or isinstance(result.exception, SystemExit)

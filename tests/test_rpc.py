@@ -90,3 +90,28 @@ def test_start_ledger_and_cursor_are_exclusive():
         client.get_transactions()
     with pytest.raises(ValueError):
         client.get_transactions(start_ledger=1, cursor="1:1")
+
+
+@pytest.mark.parametrize("status", [400, 401, 403, 404])
+def test_http_errors_become_rpc_errors(status):
+    client = RpcClient(
+        "https://rpc.invalid",
+        transport=httpx.MockTransport(lambda r: httpx.Response(status, text="nope")),
+    )
+    with pytest.raises(RpcError, match=f"HTTP {status}") as err:
+        client.latest_ledger()
+    assert err.value.code == status
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        httpx.Response(200, text="<html>not an RPC server</html>"),
+        httpx.Response(200, json=["not", "an", "object"]),
+        httpx.Response(200, json={"jsonrpc": "2.0", "id": 1}),
+    ],
+)
+def test_replies_that_are_not_json_rpc_become_rpc_errors(reply):
+    client = RpcClient("https://rpc.invalid", transport=httpx.MockTransport(lambda r: reply))
+    with pytest.raises(RpcError):
+        client.latest_ledger()
