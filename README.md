@@ -6,6 +6,8 @@
 
 <p align="center">Open data and a small Python library for what Soroban contract calls really cost.</p>
 
+<p align="center"><a href="https://feescope-xyz.github.io/feescope/">Documentation</a></p>
+
 <p align="center">
   <a href="https://github.com/Feescope-xyz/feescope/actions/workflows/ci.yml"><img src="https://github.com/Feescope-xyz/feescope/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/Feescope-xyz/feescope/actions/workflows/docs.yml"><img src="https://github.com/Feescope-xyz/feescope/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
@@ -116,8 +118,8 @@ docs/          the docs site (MkDocs), including the generated schema page
 scripts/       schema docs generator and the starter issues script
 ```
 
-The docs site covers how Soroban fees work, getting started and the dataset
-schema. Build it locally with `pip install -e ".[docs]" && mkdocs serve`.
+The [docs site](https://feescope-xyz.github.io/feescope/) covers how Soroban
+fees work, getting started and the dataset schema. Build it locally with `pip install -e ".[docs]" && mkdocs serve`.
 
 ## Maintainers
 

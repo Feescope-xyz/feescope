@@ -70,3 +70,44 @@ def test_decode_directory_writes_errors_file(tmp_path):
 def test_empty_input_folder_is_an_error(tmp_path):
     with pytest.raises(FileNotFoundError):
         decode_directory(tmp_path, tmp_path / "tx")
+
+
+def test_decoding_twice_does_not_duplicate_rows(tmp_path):
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    raw_frame(sample_rows()).write_parquet(raw_dir / "part-00001.parquet")
+
+    decode_directory(raw_dir, tmp_path / "tx")
+    decode_directory(raw_dir, tmp_path / "tx")
+
+    df = pl.read_parquet(tmp_path / "tx" / "**" / "*.parquet", hive_partitioning=False)
+    assert df.height == 3
+    assert df["tx_hash"].n_unique() == 3
+    assert all(len(list(d.glob("*.parquet"))) == 1 for d in (tmp_path / "tx").glob("*/*"))
+
+
+def test_overlapping_raw_folders_keep_each_transaction_once(tmp_path):
+    shared = fx.invoke_call(ledger=1000)
+    for name, rows in (("a", [shared, fx.invoke_call(ledger=1001)]), ("b", [shared])):
+        folder = tmp_path / "raw" / name
+        folder.mkdir(parents=True)
+        raw_frame(rows).write_parquet(folder / "part-00001.parquet")
+
+    decode_directory(tmp_path / "raw", tmp_path / "tx")
+
+    df = pl.read_parquet(tmp_path / "tx" / "**" / "*.parquet", hive_partitioning=False)
+    assert df["tx_hash"].n_unique() == df.height == 2
+
+
+def test_a_later_decode_adds_new_rows_to_the_same_day(tmp_path):
+    first, second = tmp_path / "raw1", tmp_path / "raw2"
+    first.mkdir()
+    second.mkdir()
+    raw_frame([fx.invoke_call(ledger=1000)]).write_parquet(first / "part-00001.parquet")
+    raw_frame([fx.invoke_call(ledger=1001)]).write_parquet(second / "part-00001.parquet")
+
+    decode_directory(first, tmp_path / "tx")
+    decode_directory(second, tmp_path / "tx")
+
+    df = pl.read_parquet(tmp_path / "tx" / "**" / "*.parquet", hive_partitioning=False)
+    assert sorted(df["ledger"].to_list()) == [1000, 1001]
