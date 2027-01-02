@@ -10,6 +10,8 @@ All notable changes to Feescope are listed here. Versions follow
 - `feescope decode` no longer doubles the data when it's run again over the
   same or overlapping raw folders. Each date partition now holds every
   transaction once, in a single part file.
+- `feescope ingest` now prints a clear error when the RPC URL answers with an
+  HTTP error or something other than JSON-RPC, instead of a Python traceback.
 
 ## 0.1.0 (2026-12-27)
 
